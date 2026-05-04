@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AWS Certified AI Practitioner (AIF-C01) - Practice Test</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, sans-serif;
+    background: linear-gradient(135deg, #232f3e 0%, #131a22 100%);
+    min-height: 100vh;
+    padding: 20px;
+    color: #232f3e;
+  }
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    overflow: hidden;
+  }
+  header {
+    background: linear-gradient(135deg, #ff9900 0%, #ec7211 100%);
+    color: #fff;
+    padding: 30px;
+    text-align: center;
+  }
+  header h1 { font-size: 28px; margin-bottom: 8px; }
+  header p { font-size: 15px; opacity: 0.95; }
+  .info-bar {
+    background: #f5f7fa;
+    padding: 15px 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #e0e4e8;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .info-item { font-size: 14px; color: #555; }
+  .info-item strong { color: #232f3e; }
+  #progress-bar {
+    height: 6px;
+    background: #e0e4e8;
+    width: 100%;
+  }
+  #progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #ff9900, #ec7211);
+    width: 0%;
+    transition: width 0.3s ease;
+  }
+  .quiz-area { padding: 30px; }
+  .question-block {
+    margin-bottom: 25px;
+    padding: 20px;
+    border: 2px solid #e0e4e8;
+    border-radius: 8px;
+    background: #fafbfc;
+    transition: border-color 0.2s;
+  }
+  .question-block.answered { border-color: #ff9900; background: #fff8f0; }
+  .question-number {
+    display: inline-block;
+    background: #232f3e;
+    color: #fff;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: bold;
+    margin-bottom: 12px;
+  }
+  .question-text {
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 15px;
+    color: #232f3e;
+    line-height: 1.5;
+  }
+  .options { list-style: none; }
+  .option {
+    margin-bottom: 8px;
+    padding: 12px 15px;
+    background: #fff;
+    border: 2px solid #e0e4e8;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .option:hover { border-color: #ff9900; background: #fff8f0; }
+  .option input { margin-top: 3px; cursor: pointer; }
+  .option label {
+    cursor: pointer;
+    flex: 1;
+    font-size: 14.5px;
+    line-height: 1.5;
+  }
+  .option.selected { border-color: #ff9900; background: #fff3e0; }
+  .option.correct {
+    border-color: #2e7d32;
+    background: #e8f5e9;
+  }
+  .option.incorrect {
+    border-color: #c62828;
+    background: #ffebee;
+  }
+  .explanation {
+    margin-top: 12px;
+    padding: 12px 15px;
+    background: #e3f2fd;
+    border-left: 4px solid #1976d2;
+    border-radius: 4px;
+    font-size: 14px;
+    line-height: 1.6;
+    color: #1a237e;
+    display: none;
+  }
+  .explanation strong { color: #0d47a1; }
+  .explanation.show { display: block; }
+  .btn-area {
+    text-align: center;
+    padding: 20px 30px 30px;
+  }
+  .btn {
+    background: linear-gradient(135deg, #ff9900, #ec7211);
+    color: #fff;
+    border: none;
+    padding: 14px 40px;
+    font-size: 16px;
+    font-weight: bold;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.2s;
+    margin: 0 5px;
+  }
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(255,153,0,0.4); }
+  .btn-secondary {
+    background: linear-gradient(135deg, #546e7a, #37474f);
+  }
+  .btn-secondary:hover { box-shadow: 0 6px 16px rgba(84,110,122,0.4); }
+  .btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+  }
+  #result-area {
+    display: none;
+    padding: 30px;
+    text-align: center;
+    background: linear-gradient(135deg, #f5f7fa, #fff);
+    border-bottom: 1px solid #e0e4e8;
+  }
+  .result-card {
+    display: inline-block;
+    padding: 25px 50px;
+    background: #fff;
+    border-radius: 10px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+  }
+  .score-display {
+    font-size: 48px;
+    font-weight: bold;
+    margin: 10px 0;
+  }
+  .score-pass { color: #2e7d32; }
+  .score-fail { color: #c62828; }
+  .score-label { font-size: 16px; color: #666; margin-bottom: 5px; }
+  .score-details {
+    margin-top: 15px;
+    font-size: 15px;
+    color: #555;
+    line-height: 1.6;
+  }
+  .pass-fail {
+    display: inline-block;
+    padding: 6px 18px;
+    border-radius: 20px;
+    font-weight: bold;
+    margin-top: 10px;
+  }
+  .pass-fail.pass { background: #c8e6c9; color: #2e7d32; }
+  .pass-fail.fail { background: #ffcdd2; color: #c62828; }
+  footer {
+    text-align: center;
+    padding: 20px;
+    background: #232f3e;
+    color: #aab7b8;
+    font-size: 13px;
+  }
+  @media (max-width: 600px) {
+    header h1 { font-size: 22px; }
+    .quiz-area { padding: 20px 15px; }
+    .question-block { padding: 15px; }
+    .btn { padding: 12px 25px; font-size: 14px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>AWS Certified AI Practitioner</h1>
+    <p>Practice Test (AIF-C01) &mdash; 50 Questions</p>
+  </header>
+  <div class="info-bar">
+    <div class="info-item"><strong>Total:</strong> 50 questions</div>
+    <div class="info-item"><strong>Passing score:</strong> 70%</div>
+    <div class="info-item"><strong>Answered:</strong> <span id="answered-count">0</span>/50</div>
+  </div>
+  <div id="progress-bar"><div id="progress-fill"></div></div>
+
+  <div id="result-area">
+    <div class="result-card">
+      <div class="score-label">Your Score</div>
+      <div class="score-display" id="score-display">0%</div>
+      <div class="score-details" id="score-details"></div>
+      <div class="pass-fail" id="pass-fail-badge"></div>
+    </div>
+  </div>
+
+  <div class="quiz-area" id="quiz-area"></div>
+
+  <div class="btn-area">
+    <button class="btn" id="submit-btn" onclick="submitQuiz()">Submit Test</button>
+    <button class="btn btn-secondary" id="reset-btn" onclick="resetQuiz()" style="display:none;">Retake Test</button>
+  </div>
+</div>
+<footer>
+  K21 Academy &mdash; AWS AI Practitioner Practice Test &copy; 2026
+</footer>
+
+<script>
+const questions = [
+  {
+    q: "A company wants to build a chatbot that can answer customer queries based on the company's internal documents. Which AWS service is the BEST fit for this use case?",
+    options: [
+      "Amazon Rekognition",
+      "Amazon Bedrock with Knowledge Bases",
+      "Amazon Polly",
+      "Amazon Comprehend"
+    ],
+    answer: 1,
+    explanation: "Amazon Bedrock with Knowledge Bases enables Retrieval-Augmented Generation (RAG), allowing a foundation model to ground its responses in your company's documents — ideal for an internal-document chatbot."
+  },
+  {
+    q: "Which of the following is a key characteristic of generative AI?",
+    options: [
+      "It can only classify data into predefined categories",
+      "It generates new content like text, images, or code based on training data",
+      "It only works with structured tabular data",
+      "It requires no training data"
+    ],
+    answer: 1,
+    explanation: "Generative AI creates new content (text, images, audio, code) based on patterns learned from training data, unlike discriminative AI which only classifies or predicts."
+  },
+  {
+    q: "What does the term 'foundation model' refer to in generative AI?",
+    options: [
+      "A small model trained on a specific task",
+      "A large pre-trained model that can be adapted to many tasks",
+      "A model that only generates images",
+      "A rule-based AI system"
+    ],
+    answer: 1,
+    explanation: "Foundation models are large models pre-trained on broad data at scale that can be adapted (via fine-tuning or prompting) to a wide range of downstream tasks."
+  },
+  {
+    q: "Which AWS service provides access to multiple foundation models from companies like Anthropic, Meta, and Amazon through a single API?",
+    options: [
+      "Amazon SageMaker",
+      "Amazon Bedrock",
+      "Amazon Comprehend",
+      "Amazon Lex"
+    ],
+    answer: 1,
+    explanation: "Amazon Bedrock is a fully managed service that offers a choice of high-performing foundation models from leading AI companies through a single API."
+  },
+  {
+    q: "A data scientist wants to build, train, and deploy custom ML models. Which AWS service is most appropriate?",
+    options: [
+      "Amazon Bedrock",
+      "Amazon SageMaker",
+      "Amazon Translate",
+      "Amazon Textract"
+    ],
+    answer: 1,
+    explanation: "Amazon SageMaker is the end-to-end ML platform for building, training, tuning, and deploying custom machine learning models."
+  },
+  {
+    q: "What is 'prompt engineering' in the context of generative AI?",
+    options: [
+      "Writing code to train a model from scratch",
+      "Designing and refining inputs to get desired outputs from foundation models",
+      "Building hardware for AI workloads",
+      "Encrypting model weights"
+    ],
+    answer: 1,
+    explanation: "Prompt engineering is the practice of crafting effective inputs (prompts) to guide foundation models toward producing the desired outputs."
+  },
+  {
+    q: "Which of the following is an example of supervised learning?",
+    options: [
+      "Clustering customers into groups based on behavior",
+      "Predicting house prices using labeled historical sales data",
+      "An agent learning to play a game by trial and error",
+      "Reducing dimensionality of a dataset"
+    ],
+    answer: 1,
+    explanation: "Supervised learning uses labeled data (input-output pairs) to train a model — predicting house prices from historical labeled sales is a classic supervised regression task."
+  },
+  {
+    q: "What is the primary purpose of Retrieval-Augmented Generation (RAG)?",
+    options: [
+      "To train a model from scratch faster",
+      "To ground LLM responses in external, up-to-date, or proprietary data",
+      "To reduce the size of a foundation model",
+      "To convert text to speech"
+    ],
+    answer: 1,
+    explanation: "RAG combines retrieval of relevant documents with generation, allowing the model to produce accurate, grounded answers using fresh or proprietary data without retraining."
+  },
+  {
+    q: "Which AWS service can extract text, handwriting, and structured data (forms and tables) from scanned documents?",
+    options: [
+      "Amazon Rekognition",
+      "Amazon Textract",
+      "Amazon Polly",
+      "Amazon Transcribe"
+    ],
+    answer: 1,
+    explanation: "Amazon Textract automatically extracts printed text, handwriting, forms, and table data from scanned documents and images."
+  },
+  {
+    q: "What is 'fine-tuning' a foundation model?",
+    options: [
+      "Building a model from scratch with new data",
+      "Continuing the training of a pre-trained model on a smaller, task-specific dataset",
+      "Compressing the model to run on edge devices",
+      "Generating new prompts automatically"
+    ],
+    answer: 1,
+    explanation: "Fine-tuning adapts a pre-trained foundation model to a specific task or domain by continuing training on a smaller, labeled dataset relevant to that task."
+  },
+  {
+    q: "A company wants to convert speech in audio files to written text. Which AWS service should they use?",
+    options: [
+      "Amazon Polly",
+      "Amazon Transcribe",
+      "Amazon Translate",
+      "Amazon Comprehend"
+    ],
+    answer: 1,
+    explanation: "Amazon Transcribe is an automatic speech recognition (ASR) service that converts audio to text. (Polly does the reverse — text to speech.)"
+  },
+  {
+    q: "What does Amazon Polly do?",
+    options: [
+      "Translates text between languages",
+      "Converts text into lifelike speech",
+      "Detects sentiment in text",
+      "Identifies objects in images"
+    ],
+    answer: 1,
+    explanation: "Amazon Polly is a text-to-speech (TTS) service that turns text into natural-sounding spoken audio in many languages and voices."
+  },
+  {
+    q: "Which AWS service detects sentiment, key phrases, entities, and language in text?",
+    options: [
+      "Amazon Comprehend",
+      "Amazon Rekognition",
+      "Amazon Textract",
+      "Amazon Forecast"
+    ],
+    answer: 0,
+    explanation: "Amazon Comprehend is the NLP service for detecting sentiment, key phrases, entities, language, syntax, and topics in text."
+  },
+  {
+    q: "Which AWS service is used to analyze images and videos to detect objects, faces, scenes, and inappropriate content?",
+    options: [
+      "Amazon Textract",
+      "Amazon Rekognition",
+      "Amazon Lex",
+      "Amazon Kendra"
+    ],
+    answer: 1,
+    explanation: "Amazon Rekognition provides computer vision capabilities — object/scene detection, facial analysis, content moderation, and text-in-image detection — for both images and video."
+  },
+  {
+    q: "What is 'hallucination' in the context of large language models?",
+    options: [
+      "When the model produces text that is plausible but factually incorrect",
+      "When the model refuses to answer",
+      "When the model is trained on hallucinogenic data",
+      "When the model output is encrypted"
+    ],
+    answer: 0,
+    explanation: "A hallucination is output that sounds plausible and confident but is factually wrong or fabricated. RAG and grounding techniques help reduce hallucinations."
+  },
+  {
+    q: "Which AWS service is designed to build conversational interfaces (chatbots) using voice and text?",
+    options: [
+      "Amazon Lex",
+      "Amazon Polly",
+      "Amazon Connect",
+      "Amazon Kendra"
+    ],
+    answer: 0,
+    explanation: "Amazon Lex provides the deep learning capabilities of speech recognition and natural language understanding to build conversational chatbots — the same tech that powers Alexa."
+  },
+  {
+    q: "What is the AWS service used for intelligent enterprise search powered by ML?",
+    options: [
+      "Amazon Kendra",
+      "Amazon OpenSearch",
+      "Amazon Athena",
+      "Amazon Macie"
+    ],
+    answer: 0,
+    explanation: "Amazon Kendra is an ML-powered intelligent enterprise search service that lets users search across siloed data sources using natural language."
+  },
+  {
+    q: "Which of the following is a benefit of using a managed service like Amazon Bedrock over self-hosting a model?",
+    options: [
+      "Total elimination of all costs",
+      "No need to manage infrastructure, scaling, or model availability",
+      "Guaranteed perfect accuracy",
+      "Models become open source automatically"
+    ],
+    answer: 1,
+    explanation: "Managed services like Bedrock abstract away infrastructure, scaling, patching, and availability — letting teams focus on prompts, RAG, and applications, not GPUs and ops."
+  },
+  {
+    q: "What is 'temperature' in the context of LLM inference parameters?",
+    options: [
+      "The physical temperature of the GPU",
+      "A parameter controlling the randomness/creativity of generated output",
+      "The cost per token",
+      "The length of the prompt"
+    ],
+    answer: 1,
+    explanation: "Temperature controls randomness — lower values (e.g., 0.2) make output more deterministic and focused; higher values (e.g., 0.9) make it more creative and varied."
+  },
+  {
+    q: "Which inference parameter limits the cumulative probability of next-token candidates?",
+    options: [
+      "Top-K",
+      "Top-P (nucleus sampling)",
+      "Temperature",
+      "Max tokens"
+    ],
+    answer: 1,
+    explanation: "Top-P (nucleus sampling) restricts sampling to the smallest set of tokens whose cumulative probability exceeds P, balancing diversity and quality."
+  },
+  {
+    q: "What does 'tokenization' mean in NLP?",
+    options: [
+      "Encrypting data with a token",
+      "Breaking text into smaller units (tokens) that a model can process",
+      "Generating cryptocurrency from text",
+      "Converting audio to text"
+    ],
+    answer: 1,
+    explanation: "Tokenization splits text into tokens (words, subwords, or characters) — the basic units LLMs read and produce. Pricing is often per token."
+  },
+  {
+    q: "A company wants to detect personally identifiable information (PII) in their text data. Which AWS service should they use?",
+    options: [
+      "Amazon Macie",
+      "Amazon Comprehend",
+      "Both A and B",
+      "Amazon Rekognition"
+    ],
+    answer: 2,
+    explanation: "Amazon Comprehend can detect and redact PII in text; Amazon Macie discovers and protects sensitive data (including PII) stored in S3. Both are valid depending on the use case."
+  },
+  {
+    q: "Which of the following is NOT one of the dimensions of responsible AI commonly emphasized by AWS?",
+    options: [
+      "Fairness",
+      "Explainability",
+      "Maximum profit",
+      "Privacy and security"
+    ],
+    answer: 2,
+    explanation: "Responsible AI dimensions include fairness, explainability, robustness, privacy & security, transparency, governance, and safety. Maximum profit is not one of them."
+  },
+  {
+    q: "What is bias in machine learning?",
+    options: [
+      "Random noise in the data",
+      "Systematic errors that lead to unfair or inaccurate outcomes for certain groups",
+      "The slope of a regression line only",
+      "A type of encryption"
+    ],
+    answer: 1,
+    explanation: "ML bias refers to systematic errors — often from skewed training data or flawed assumptions — that produce unfair or inaccurate outcomes, especially for underrepresented groups."
+  },
+  {
+    q: "Which SageMaker feature helps detect bias in data and models, and explain model predictions?",
+    options: [
+      "SageMaker Clarify",
+      "SageMaker Pipelines",
+      "SageMaker Ground Truth",
+      "SageMaker Neo"
+    ],
+    answer: 0,
+    explanation: "SageMaker Clarify provides bias detection (pre- and post-training) and feature attribution explanations using techniques like SHAP."
+  },
+  {
+    q: "What is SageMaker Ground Truth used for?",
+    options: [
+      "Hyperparameter tuning",
+      "Building high-quality labeled training datasets using human annotators",
+      "Deploying models to edge devices",
+      "Visualizing models"
+    ],
+    answer: 1,
+    explanation: "SageMaker Ground Truth helps create accurate labeled datasets through human labeling workflows, active learning, and integration with workforces (Mechanical Turk, vendors, or private)."
+  },
+  {
+    q: "What is overfitting in machine learning?",
+    options: [
+      "When a model performs poorly on both training and test data",
+      "When a model performs well on training data but poorly on unseen data",
+      "When the dataset is too large",
+      "When the GPU runs out of memory"
+    ],
+    answer: 1,
+    explanation: "Overfitting occurs when the model memorizes training data (including noise) and fails to generalize to new, unseen data — high training accuracy, low test accuracy."
+  },
+  {
+    q: "Which of the following BEST describes 'underfitting'?",
+    options: [
+      "The model is too complex for the data",
+      "The model is too simple to capture underlying patterns and performs poorly on both training and test data",
+      "The model is overly biased toward one class",
+      "The model is trained for too many epochs"
+    ],
+    answer: 1,
+    explanation: "Underfitting happens when a model is too simple (or under-trained) to learn the data's patterns — leading to poor performance on both training and test sets."
+  },
+  {
+    q: "Which AWS service helps you forecast time-series data such as product demand or financial metrics?",
+    options: [
+      "Amazon Forecast",
+      "Amazon Personalize",
+      "Amazon Comprehend",
+      "Amazon Fraud Detector"
+    ],
+    answer: 0,
+    explanation: "Amazon Forecast is a fully managed time-series forecasting service built on the same technology Amazon.com uses, ideal for demand, sales, and capacity forecasting."
+  },
+  {
+    q: "What is Amazon Personalize used for?",
+    options: [
+      "Personalized user recommendations (products, content, offers)",
+      "Personalizing email subject lines only",
+      "Encrypting user data",
+      "Translating text"
+    ],
+    answer: 0,
+    explanation: "Amazon Personalize delivers real-time personalized recommendations using the same ML technology used by Amazon.com — for products, content, and targeted promotions."
+  },
+  {
+    q: "Which AWS service can detect potentially fraudulent online activities such as fake account creation or payment fraud?",
+    options: [
+      "Amazon Macie",
+      "Amazon Fraud Detector",
+      "Amazon GuardDuty",
+      "Amazon Comprehend"
+    ],
+    answer: 1,
+    explanation: "Amazon Fraud Detector is a managed service that uses ML and Amazon's fraud expertise to identify potentially fraudulent online activities."
+  },
+  {
+    q: "In the context of generative AI, what is an 'embedding'?",
+    options: [
+      "A vector representation of data (text, image, etc.) capturing semantic meaning",
+      "A type of database index",
+      "An encrypted token",
+      "A model's training loss"
+    ],
+    answer: 0,
+    explanation: "Embeddings are dense vector representations that capture semantic meaning, enabling similarity search, clustering, classification, and powering retrieval in RAG."
+  },
+  {
+    q: "Which type of database is commonly used to store and query embeddings for RAG applications?",
+    options: [
+      "Vector database (e.g., OpenSearch with k-NN, Aurora pgvector)",
+      "Standard relational database only",
+      "Time-series database only",
+      "Key-value store only"
+    ],
+    answer: 0,
+    explanation: "Vector databases (or vector-capable stores like Amazon OpenSearch with k-NN, Aurora PostgreSQL with pgvector, Amazon Kendra, or Pinecone) are designed for similarity search over embeddings."
+  },
+  {
+    q: "What is 'zero-shot learning' for an LLM?",
+    options: [
+      "The model performs a task without any task-specific examples in the prompt",
+      "The model is trained with zero data",
+      "The model has zero parameters",
+      "The model only outputs zeros"
+    ],
+    answer: 0,
+    explanation: "Zero-shot prompting asks the model to perform a task using only instructions — no examples provided. Few-shot, in contrast, provides a few examples in the prompt."
+  },
+  {
+    q: "What is 'few-shot learning' in prompt engineering?",
+    options: [
+      "Training a model with very little data",
+      "Providing a few input-output examples in the prompt to guide the model",
+      "Running the model on a few GPUs",
+      "Using a smaller model"
+    ],
+    answer: 1,
+    explanation: "Few-shot prompting includes a small number of examples in the prompt to demonstrate the task pattern, which often improves performance over zero-shot."
+  },
+  {
+    q: "What is the AWS Shared Responsibility Model in the context of AI services?",
+    options: [
+      "AWS is responsible for everything",
+      "Customers are responsible for everything",
+      "AWS is responsible for security OF the cloud; customers are responsible for security IN the cloud (data, access, configuration)",
+      "Both share the cost equally"
+    ],
+    answer: 2,
+    explanation: "AWS handles security OF the cloud (infrastructure, hardware), while customers are responsible for security IN the cloud — their data, IAM, encryption choices, and configurations."
+  },
+  {
+    q: "Which of the following is a best practice for securing data used with generative AI?",
+    options: [
+      "Send all data in plain text",
+      "Use encryption at rest and in transit, IAM least privilege, and avoid sending sensitive data in prompts when not necessary",
+      "Disable logging",
+      "Make the S3 bucket public"
+    ],
+    answer: 1,
+    explanation: "Best practices include encryption (at rest and in transit), least-privilege IAM, network controls (VPC endpoints), data minimization in prompts, and audit logging."
+  },
+  {
+    q: "What is 'model evaluation' in the ML lifecycle?",
+    options: [
+      "Measuring how well a model performs on relevant metrics using test data",
+      "Buying a new model",
+      "Deleting old models",
+      "Encrypting the model"
+    ],
+    answer: 0,
+    explanation: "Model evaluation measures performance using metrics like accuracy, precision, recall, F1, RMSE, ROUGE, BLEU — depending on the task type."
+  },
+  {
+    q: "Which evaluation metric is commonly used for text summarization quality?",
+    options: [
+      "RMSE",
+      "ROUGE",
+      "AUC",
+      "R-squared"
+    ],
+    answer: 1,
+    explanation: "ROUGE (Recall-Oriented Understudy for Gisting Evaluation) compares generated summaries against reference summaries — a standard summarization metric."
+  },
+  {
+    q: "What does BLEU score measure?",
+    options: [
+      "Image quality",
+      "Quality of machine-translated or generated text against reference text",
+      "Audio fidelity",
+      "Network latency"
+    ],
+    answer: 1,
+    explanation: "BLEU (Bilingual Evaluation Understudy) measures n-gram overlap between generated text and reference text, commonly used for translation quality."
+  },
+  {
+    q: "Which AWS service translates text between many languages using neural machine translation?",
+    options: [
+      "Amazon Translate",
+      "Amazon Polly",
+      "Amazon Lex",
+      "Amazon Comprehend"
+    ],
+    answer: 0,
+    explanation: "Amazon Translate is a neural machine translation service that delivers fast, high-quality language translation across many language pairs."
+  },
+  {
+    q: "What is 'inference' in machine learning?",
+    options: [
+      "The process of training a model",
+      "Using a trained model to make predictions on new data",
+      "Deleting a model",
+      "Labeling data"
+    ],
+    answer: 1,
+    explanation: "Inference is using a trained model to generate predictions or outputs on new, unseen inputs — what happens at deployment time."
+  },
+  {
+    q: "Which SageMaker capability provides a no-code/low-code interface to build ML models?",
+    options: [
+      "SageMaker Canvas",
+      "SageMaker Studio Lab",
+      "SageMaker Neo",
+      "SageMaker Edge Manager"
+    ],
+    answer: 0,
+    explanation: "SageMaker Canvas offers a visual, no-code interface enabling business analysts to generate accurate ML predictions without writing code."
+  },
+  {
+    q: "A user is concerned about the cost of running a large language model. Which strategy can help reduce costs?",
+    options: [
+      "Always use the largest model regardless of task",
+      "Use a smaller, task-appropriate model and optimize prompts for fewer tokens",
+      "Run inference 24/7 even when idle",
+      "Disable caching"
+    ],
+    answer: 1,
+    explanation: "Right-sizing the model for the task, prompt optimization, batching, caching, and using on-demand vs. provisioned throughput appropriately are all key cost-control levers."
+  },
+  {
+    q: "What are 'guardrails' in the context of generative AI applications?",
+    options: [
+      "Physical barriers around servers",
+      "Policies and filters that prevent harmful, off-topic, or non-compliant model outputs",
+      "Network firewalls only",
+      "Backup systems"
+    ],
+    answer: 1,
+    explanation: "Guardrails (such as Amazon Bedrock Guardrails) define content filters, topic restrictions, PII redaction, and word filters to keep generative AI applications safe and on-policy."
+  },
+  {
+    q: "Which AWS feature allows you to define content filters and denied topics for foundation models?",
+    options: [
+      "Amazon Bedrock Guardrails",
+      "AWS Shield",
+      "AWS WAF",
+      "Amazon Inspector"
+    ],
+    answer: 0,
+    explanation: "Amazon Bedrock Guardrails let you implement safeguards customized to your application — content filters, denied topics, sensitive info filters, and word filters — across multiple FMs."
+  },
+  {
+    q: "What is the main advantage of using a pre-trained foundation model over building a model from scratch?",
+    options: [
+      "It guarantees 100% accuracy",
+      "It saves significant time, data, and compute by leveraging existing learned representations",
+      "It is always free",
+      "It removes the need for any data"
+    ],
+    answer: 1,
+    explanation: "Pre-trained foundation models save enormous amounts of time, data, and compute — letting teams adapt powerful general-purpose models via prompting or fine-tuning instead of training from zero."
+  },
+  {
+    q: "When would you choose fine-tuning over RAG?",
+    options: [
+      "When data changes frequently and freshness matters most",
+      "When you need the model to adopt a specific style, format, or specialized behavior consistently",
+      "When you have no data",
+      "When you want to avoid all training costs"
+    ],
+    answer: 1,
+    explanation: "Fine-tuning is best when you need consistent style/format/behavior or domain specialization. RAG is preferred when knowledge changes frequently and freshness/citations matter."
+  },
+  {
+    q: "What is a 'context window' in an LLM?",
+    options: [
+      "A GUI window for the model",
+      "The maximum number of tokens (input + output) the model can consider at once",
+      "The browser viewport size",
+      "The size of the training dataset"
+    ],
+    answer: 1,
+    explanation: "The context window is the maximum number of tokens an LLM can process in a single request (prompt + completion). Larger windows allow longer documents and conversations."
+  },
+  {
+    q: "Which of the following is a key principle to help ensure transparency in AI systems?",
+    options: [
+      "Hiding all model details from users",
+      "Documenting model purpose, data sources, limitations, and providing explanations of decisions",
+      "Disabling logging",
+      "Using only proprietary closed models"
+    ],
+    answer: 1,
+    explanation: "Transparency includes clear documentation (model cards, AI service cards), disclosure of limitations, data lineage, and providing meaningful explanations to affected users."
+  }
+];
+
+const quizArea = document.getElementById('quiz-area');
+const submitBtn = document.getElementById('submit-btn');
+const resetBtn = document.getElementById('reset-btn');
+const answeredCountEl = document.getElementById('answered-count');
+const progressFill = document.getElementById('progress-fill');
+const resultArea = document.getElementById('result-area');
+
+let submitted = false;
+
+function renderQuiz() {
+  quizArea.innerHTML = '';
+  questions.forEach((item, idx) => {
+    const block = document.createElement('div');
+    block.className = 'question-block';
+    block.id = `q-block-${idx}`;
+    let optionsHtml = '';
+    item.options.forEach((opt, i) => {
+      optionsHtml += `
+        <li class="option" id="opt-${idx}-${i}">
+          <input type="radio" name="q${idx}" id="q${idx}-opt${i}" value="${i}" onchange="updateAnswered()">
+          <label for="q${idx}-opt${i}"><strong>${String.fromCharCode(65+i)}.</strong> ${opt}</label>
+        </li>`;
+    });
+    block.innerHTML = `
+      <span class="question-number">Question ${idx+1}</span>
+      <div class="question-text">${item.q}</div>
+      <ul class="options">${optionsHtml}</ul>
+      <div class="explanation" id="exp-${idx}"></div>
+    `;
+    quizArea.appendChild(block);
+  });
+  // click highlight
+  document.querySelectorAll('.option').forEach(opt => {
+    opt.addEventListener('click', function(e){
+      if (submitted) return;
+      const radio = this.querySelector('input[type=radio]');
+      if (radio && e.target.tagName !== 'INPUT') radio.checked = true;
+      // visual selected
+      const name = radio.name;
+      document.querySelectorAll(`input[name="${name}"]`).forEach(r => {
+        r.closest('.option').classList.remove('selected');
+      });
+      this.classList.add('selected');
+      updateAnswered();
+    });
+  });
+}
+
+function updateAnswered() {
+  let count = 0;
+  questions.forEach((_, idx) => {
+    const sel = document.querySelector(`input[name="q${idx}"]:checked`);
+    if (sel) {
+      count++;
+      document.getElementById(`q-block-${idx}`).classList.add('answered');
+    }
+  });
+  answeredCountEl.textContent = count;
+  progressFill.style.width = (count / questions.length * 100) + '%';
+}
+
+function submitQuiz() {
+  if (submitted) return;
+  const unanswered = [];
+  questions.forEach((_, idx) => {
+    if (!document.querySelector(`input[name="q${idx}"]:checked`)) unanswered.push(idx+1);
+  });
+  if (unanswered.length > 0) {
+    if (!confirm(`You have ${unanswered.length} unanswered question(s). Submit anyway?`)) return;
+  }
+  submitted = true;
+  let correct = 0;
+  questions.forEach((item, idx) => {
+    const sel = document.querySelector(`input[name="q${idx}"]:checked`);
+    const userAns = sel ? parseInt(sel.value) : -1;
+    // disable inputs
+    document.querySelectorAll(`input[name="q${idx}"]`).forEach(r => r.disabled = true);
+    // mark options
+    item.options.forEach((_, i) => {
+      const optEl = document.getElementById(`opt-${idx}-${i}`);
+      optEl.classList.remove('selected');
+      if (i === item.answer) optEl.classList.add('correct');
+      if (i === userAns && userAns !== item.answer) optEl.classList.add('incorrect');
+    });
+    if (userAns === item.answer) correct++;
+    // show explanation
+    const expEl = document.getElementById(`exp-${idx}`);
+    const correctLetter = String.fromCharCode(65 + item.answer);
+    expEl.innerHTML = `<strong>Correct Answer: ${correctLetter}</strong><br>${item.explanation}`;
+    expEl.classList.add('show');
+  });
+  // result
+  const pct = Math.round((correct / questions.length) * 100);
+  const passed = pct >= 70;
+  document.getElementById('score-display').textContent = pct + '%';
+  document.getElementById('score-display').className = 'score-display ' + (passed ? 'score-pass' : 'score-fail');
+  document.getElementById('score-details').innerHTML =
+    `You answered <strong>${correct}</strong> out of <strong>${questions.length}</strong> questions correctly.<br>` +
+    `Incorrect: <strong>${questions.length - correct}</strong>`;
+  const badge = document.getElementById('pass-fail-badge');
+  badge.textContent = passed ? '✓ PASSED' : '✗ NOT PASSED';
+  badge.className = 'pass-fail ' + (passed ? 'pass' : 'fail');
+  resultArea.style.display = 'block';
+  submitBtn.style.display = 'none';
+  resetBtn.style.display = 'inline-block';
+  // scroll to result
+  resultArea.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function resetQuiz() {
+  submitted = false;
+  resultArea.style.display = 'none';
+  submitBtn.style.display = 'inline-block';
+  resetBtn.style.display = 'none';
+  answeredCountEl.textContent = '0';
+  progressFill.style.width = '0%';
+  renderQuiz();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+renderQuiz();
+</script>
+</body>
+</html>
